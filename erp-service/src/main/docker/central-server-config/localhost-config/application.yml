@@ -7,8 +7,7 @@ jhipster:
   security:
     authentication:
       jwt:
-        # secret key which should be base64 encoded and changed in production
-        base64-secret: ZWMyZGY1YTMyZDMwY2NjNThiMjgxMDczYTBmM2M4OWRkZDdlYTU5YjAzMmRkZGNkODcyZjMzZmY2ZTk0OTYxMjdjZjE5MzFjOTMxZjgxZTdmNTc0OTc3YmE3N2MyMjg3YjZhMmFlZDc1ZTNjMjYyZjUzMDA2YzZjODJlNWYwY2U=
+        secret: my-secret-key-which-should-be-changed-in-production-and-be-base64-encoded
 
 eureka:
   client:
