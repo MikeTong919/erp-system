@@ -22,18 +22,9 @@ class PaymentComputation1Test extends PaymentComputationTests  {
 
     @Test
     void calculate() {
-        // TODO CHECK IF CALCULATION IS ACCOOUNTING FOR PERCENTAGE
         assertThat(calculation.getPaymentExpense()).isEqualTo(Money.of(40000, BASE_SYSTEM_CURRENCY_CODE));
         assertThat(calculation.getWithholdingVAT()).isEqualTo(Money.of(690, BASE_SYSTEM_CURRENCY_CODE));
         assertThat(calculation.getWithholdingTax()).isEqualTo(Money.of(0, BASE_SYSTEM_CURRENCY_CODE));
         assertThat(calculation.getPaymentAmount()).isEqualTo(Money.of(39310, BASE_SYSTEM_CURRENCY_CODE));
-    }
-
-    @Test
-    void calculateWithholdingVATAmount() {
-
-        assertThat(computation.calculateWithholdingVATAmount(taxRule, Money.of(34482.76,BASE_SYSTEM_CURRENCY_CODE)))
-            .isEqualTo(Money.of(690, BASE_SYSTEM_CURRENCY_CODE));
-
     }
 }
