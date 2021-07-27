@@ -50,5 +50,6 @@
   "readOnly": false,
   "pagination": "pagination",
   "name": "FixedAssetDepreciation",
-  "changelogDate": "20210323133701"
+  "changelogDate": "20210323133701",
+  "clientRootFolder": "assets"
 }
