@@ -1,15 +1,15 @@
 package io.github.erp.internal.batch.dealer;
 
 import com.google.common.collect.ImmutableList;
+import io.github.erp.internal.framework.batch.ListProcessor;
 import io.github.erp.internal.framework.Mapping;
 import io.github.erp.internal.model.DealerEVM;
 import io.github.erp.service.dto.DealerDTO;
-import org.springframework.batch.item.ItemProcessor;
 import org.springframework.lang.NonNull;
 
 import java.util.List;
 
-public class DealerPersistenceProcessor implements ItemProcessor<List<DealerEVM>, List<DealerDTO>> {
+public class DealerPersistenceProcessor implements ListProcessor<DealerEVM, DealerDTO> {
 
     private final Mapping<DealerEVM, DealerDTO> mapping;
     private final String uploadToken;
