@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 // @Transactional
 public class InvoiceIndexingService extends AbtractStartUpIndexService implements ApplicationIndexingService, ApplicationListener<ApplicationReadyEvent> {
 
-
     private final InvoiceMapper mapper;
     private final InvoiceService service;
     private final InvoiceSearchRepository searchRepository;
