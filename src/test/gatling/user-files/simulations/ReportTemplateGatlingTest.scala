@@ -74,6 +74,8 @@ class ReportTemplateGatlingTest extends Simulation {
                 "catalogueNumber":"SAMPLE_TEXT"
                 , "description":null
                 , "notes":null
+                , "reportFile":null
+                , "compileReportFile":null
                 }""")).asJson
             .check(status.is(201))
             .check(headerRegex("Location", "(.*)").saveAs("new_reportTemplate_url"))).exitHereIfFailed
