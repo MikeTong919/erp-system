@@ -22,8 +22,6 @@ import java.util.concurrent.CompletableFuture;
  */
 @Aspect
 public class PDFReportRequisitionInterceptor {
-
-
     private static final Logger log = LoggerFactory.getLogger(ReportRequisitionInterceptor.class);
 
     private final PdfReportRequisitionService pdfReportRequisitionService;
