@@ -36,6 +36,8 @@ public class ExcelReportExportCriteria implements Serializable, Criteria {
 
     private LongFilter placeholderId;
 
+    private LongFilter parametersId;
+
     private Boolean distinct;
 
     public ExcelReportExportCriteria() {}
@@ -46,6 +48,7 @@ public class ExcelReportExportCriteria implements Serializable, Criteria {
         this.reportTimeStamp = other.reportTimeStamp == null ? null : other.reportTimeStamp.copy();
         this.reportId = other.reportId == null ? null : other.reportId.copy();
         this.placeholderId = other.placeholderId == null ? null : other.placeholderId.copy();
+        this.parametersId = other.parametersId == null ? null : other.parametersId.copy();
         this.distinct = other.distinct;
     }
 
@@ -129,6 +132,21 @@ public class ExcelReportExportCriteria implements Serializable, Criteria {
         this.placeholderId = placeholderId;
     }
 
+    public LongFilter getParametersId() {
+        return parametersId;
+    }
+
+    public LongFilter parametersId() {
+        if (parametersId == null) {
+            parametersId = new LongFilter();
+        }
+        return parametersId;
+    }
+
+    public void setParametersId(LongFilter parametersId) {
+        this.parametersId = parametersId;
+    }
+
     public Boolean getDistinct() {
         return distinct;
     }
@@ -152,13 +170,14 @@ public class ExcelReportExportCriteria implements Serializable, Criteria {
             Objects.equals(reportTimeStamp, that.reportTimeStamp) &&
             Objects.equals(reportId, that.reportId) &&
             Objects.equals(placeholderId, that.placeholderId) &&
+            Objects.equals(parametersId, that.parametersId) &&
             Objects.equals(distinct, that.distinct)
         );
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, reportName, reportTimeStamp, reportId, placeholderId, distinct);
+        return Objects.hash(id, reportName, reportTimeStamp, reportId, placeholderId, parametersId, distinct);
     }
 
     // prettier-ignore
@@ -170,6 +189,7 @@ public class ExcelReportExportCriteria implements Serializable, Criteria {
             (reportTimeStamp != null ? "reportTimeStamp=" + reportTimeStamp + ", " : "") +
             (reportId != null ? "reportId=" + reportId + ", " : "") +
             (placeholderId != null ? "placeholderId=" + placeholderId + ", " : "") +
+            (parametersId != null ? "parametersId=" + parametersId + ", " : "") +
             (distinct != null ? "distinct=" + distinct + ", " : "") +
             "}";
     }
