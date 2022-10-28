@@ -68,12 +68,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * Integration tests for the {@link SettlementRequisitionResource} REST controller.
+ * Integration tests for the {@link SettlementRequisitionResourceDev} REST controller.
  */
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(roles = {"DEV"})
 public class SettlementRequisitionResourceIT {
 
     private static final String DEFAULT_DESCRIPTION = "AAAAAAAAAA";
@@ -96,9 +96,9 @@ public class SettlementRequisitionResourceIT {
     private static final PaymentStatus DEFAULT_PAYMENT_STATUS = PaymentStatus.PROCESSED;
     private static final PaymentStatus UPDATED_PAYMENT_STATUS = PaymentStatus.IN_PROCESS;
 
-    private static final String ENTITY_API_URL = "/api/settlement-requisitions";
+    private static final String ENTITY_API_URL = "/api/dev/settlement-requisitions";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
-    private static final String ENTITY_SEARCH_API_URL = "/api/_search/settlement-requisitions";
+    private static final String ENTITY_SEARCH_API_URL = "/api/dev/_search/settlement-requisitions";
 
     private static Random random = new Random();
     private static AtomicLong count = new AtomicLong(random.nextInt() + (2 * Integer.MAX_VALUE));
