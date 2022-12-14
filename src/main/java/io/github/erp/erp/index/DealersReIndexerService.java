@@ -62,7 +62,7 @@ public class DealersReIndexerService extends AbstractReIndexerService {
                     .collect(ImmutableList.toImmutableList()));
             log.info("{} cleanup complete. Index build has taken {} milliseconds", TAG, System.currentTimeMillis() - startup);
         } finally {
-            log.info("{} ReIndexer: ReIndexing completed successfully, unlocking the index", TAG);
+            log.info("{} ReIndexer: ReIndexing has been completed successfully; unlocking the index", TAG);
             reindexLock.unlock();
         }
     }
