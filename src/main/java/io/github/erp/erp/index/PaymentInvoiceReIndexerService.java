@@ -19,7 +19,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class PaymentInvoiceReIndexerService extends AbstractReIndexerService {
 
     private static final Lock reindexLock = new ReentrantLock();
-    private static final String TAG = "DealerIndex";
+    private static final String TAG = "PaymentInvoice";
     private static final Logger log = LoggerFactory.getLogger(TAG);
     private final PaymentInvoiceService service;
     private final PaymentInvoiceMapper mapper;
