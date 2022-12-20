@@ -33,11 +33,21 @@ public class ReportsProperties {
 
     private String reportsDirectory;
 
+    private String businessDocsDirectory;
+
     public String getReportsDirectory() {
         return reportsDirectory;
     }
 
     public void setReportsDirectory(String reportsDirectory) {
         this.reportsDirectory = reportsDirectory;
+    }
+
+    public String getBusinessDocsDirectory() {
+        return businessDocsDirectory;
+    }
+
+    public void setBusinessDocsDirectory(String businessDocsDirectory) {
+        this.businessDocsDirectory = businessDocsDirectory;
     }
 }
