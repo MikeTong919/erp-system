@@ -40,7 +40,7 @@ import java.util.concurrent.locks.ReentrantLock;
 @Transactional
 public class PrepaymentMappingIndexingService extends AbstractStartupRegisteredIndexService {
 
-    private static final String TAG = "PrepaymentAccountIndex";
+    private static final String TAG = "PrepaymentMappingIndex";
     private static final Logger log = LoggerFactory.getLogger(TAG);
 
     private final PrepaymentMappingMapper mapper;
