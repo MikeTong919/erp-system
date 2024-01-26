@@ -31,7 +31,6 @@ import java.util.Objects;
 @Aspect
 public class DepreciationReportInterceptor {
 
-
     private static final Logger log = LoggerFactory.getLogger(DepreciationReportInterceptor.class);
 
     private final DepreciationEntryExportReportService depreciationEntryExportReportService;
