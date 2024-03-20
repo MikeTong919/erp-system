@@ -33,12 +33,14 @@ import io.github.erp.domain.DepreciationPeriod;
 import io.github.erp.domain.Placeholder;
 import io.github.erp.repository.AssetWriteOffRepository;
 import io.github.erp.repository.search.AssetWriteOffSearchRepository;
+import io.github.erp.service.AssetWriteOffService;
 import io.github.erp.service.criteria.AssetWriteOffCriteria;
 import io.github.erp.service.dto.AssetWriteOffDTO;
 import io.github.erp.service.mapper.AssetWriteOffMapper;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -92,8 +94,14 @@ class AssetWriteOffResourceIT {
     @Autowired
     private AssetWriteOffRepository assetWriteOffRepository;
 
+    @Mock
+    private AssetWriteOffRepository assetWriteOffRepositoryMock;
+
     @Autowired
     private AssetWriteOffMapper assetWriteOffMapper;
+
+    @Mock
+    private AssetWriteOffService assetWriteOffServiceMock;
 
     /**
      * This repository is mocked in the io.github.erp.repository.search test package.
@@ -291,6 +299,24 @@ class AssetWriteOffResourceIT {
             .andExpect(jsonPath("$.[*].writeOffAmount").value(hasItem(sameNumber(DEFAULT_WRITE_OFF_AMOUNT))))
             .andExpect(jsonPath("$.[*].writeOffDate").value(hasItem(DEFAULT_WRITE_OFF_DATE.toString())))
             .andExpect(jsonPath("$.[*].writeOffReferenceId").value(hasItem(DEFAULT_WRITE_OFF_REFERENCE_ID.toString())));
+    }
+
+    @SuppressWarnings({ "unchecked" })
+    void getAllAssetWriteOffsWithEagerRelationshipsIsEnabled() throws Exception {
+        when(assetWriteOffServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
+
+        restAssetWriteOffMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
+
+        verify(assetWriteOffServiceMock, times(1)).findAllWithEagerRelationships(any());
+    }
+
+    @SuppressWarnings({ "unchecked" })
+    void getAllAssetWriteOffsWithEagerRelationshipsIsNotEnabled() throws Exception {
+        when(assetWriteOffServiceMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
+
+        restAssetWriteOffMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
+
+        verify(assetWriteOffServiceMock, times(1)).findAllWithEagerRelationships(any());
     }
 
     @Test
@@ -723,28 +749,28 @@ class AssetWriteOffResourceIT {
 
     @Test
     @Transactional
-    void getAllAssetWriteOffsByAccessedByIsEqualToSomething() throws Exception {
+    void getAllAssetWriteOffsByLastAccessedByIsEqualToSomething() throws Exception {
         // Initialize the database
         assetWriteOffRepository.saveAndFlush(assetWriteOff);
-        ApplicationUser accessedBy;
+        ApplicationUser lastAccessedBy;
         if (TestUtil.findAll(em, ApplicationUser.class).isEmpty()) {
-            accessedBy = ApplicationUserResourceIT.createEntity(em);
-            em.persist(accessedBy);
+            lastAccessedBy = ApplicationUserResourceIT.createEntity(em);
+            em.persist(lastAccessedBy);
             em.flush();
         } else {
-            accessedBy = TestUtil.findAll(em, ApplicationUser.class).get(0);
+            lastAccessedBy = TestUtil.findAll(em, ApplicationUser.class).get(0);
         }
-        em.persist(accessedBy);
+        em.persist(lastAccessedBy);
         em.flush();
-        assetWriteOff.setAccessedBy(accessedBy);
+        assetWriteOff.setLastAccessedBy(lastAccessedBy);
         assetWriteOffRepository.saveAndFlush(assetWriteOff);
-        Long accessedById = accessedBy.getId();
+        Long lastAccessedById = lastAccessedBy.getId();
 
-        // Get all the assetWriteOffList where accessedBy equals to accessedById
-        defaultAssetWriteOffShouldBeFound("accessedById.equals=" + accessedById);
+        // Get all the assetWriteOffList where lastAccessedBy equals to lastAccessedById
+        defaultAssetWriteOffShouldBeFound("lastAccessedById.equals=" + lastAccessedById);
 
-        // Get all the assetWriteOffList where accessedBy equals to (accessedById + 1)
-        defaultAssetWriteOffShouldNotBeFound("accessedById.equals=" + (accessedById + 1));
+        // Get all the assetWriteOffList where lastAccessedBy equals to (lastAccessedById + 1)
+        defaultAssetWriteOffShouldNotBeFound("lastAccessedById.equals=" + (lastAccessedById + 1));
     }
 
     @Test
@@ -814,7 +840,7 @@ class AssetWriteOffResourceIT {
         }
         em.persist(placeholder);
         em.flush();
-        assetWriteOff.setPlaceholder(placeholder);
+        assetWriteOff.addPlaceholder(placeholder);
         assetWriteOffRepository.saveAndFlush(assetWriteOff);
         Long placeholderId = placeholder.getId();
 
