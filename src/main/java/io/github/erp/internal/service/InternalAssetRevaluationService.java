@@ -89,7 +89,7 @@ public interface InternalAssetRevaluationService {
     Page<AssetRevaluationDTO> search(String query, Pageable pageable);
 
     /**
-     * Get the "id" assetDisposal.
+     * Get the list of assetRevaluations.
      *
      * @param revaluedAssetId the id of the asset probably disposed.
      * @return the entities
