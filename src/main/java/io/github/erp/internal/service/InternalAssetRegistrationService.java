@@ -90,4 +90,11 @@ public interface InternalAssetRegistrationService {
      * @return
      */
     List<AssetRegistrationDTO> findByCapitalizationDateBefore(LocalDate capitalizationDate);
+
+    /**
+     * Calculate the next asset-number.
+     *
+     * @return the next catalogue number
+     */
+    Long calculateNextAssetNumber();
 }
