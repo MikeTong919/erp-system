@@ -28,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import io.github.erp.IntegrationTest;
 import io.github.erp.domain.AssetCategory;
 import io.github.erp.domain.IFRS16LeaseContract;
+import io.github.erp.domain.LeasePeriod;
 import io.github.erp.domain.RouDepreciationEntry;
 import io.github.erp.domain.RouModelMetadata;
 import io.github.erp.domain.TransactionAccount;
@@ -172,6 +173,16 @@ class RouDepreciationEntryResourceIT {
             rouModelMetadata = TestUtil.findAll(em, RouModelMetadata.class).get(0);
         }
         rouDepreciationEntry.setRouMetadata(rouModelMetadata);
+        // Add required entity
+        LeasePeriod leasePeriod;
+        if (TestUtil.findAll(em, LeasePeriod.class).isEmpty()) {
+            leasePeriod = LeasePeriodResourceIT.createEntity(em);
+            em.persist(leasePeriod);
+            em.flush();
+        } else {
+            leasePeriod = TestUtil.findAll(em, LeasePeriod.class).get(0);
+        }
+        rouDepreciationEntry.setLeasePeriod(leasePeriod);
         return rouDepreciationEntry;
     }
 
@@ -231,6 +242,16 @@ class RouDepreciationEntryResourceIT {
             rouModelMetadata = TestUtil.findAll(em, RouModelMetadata.class).get(0);
         }
         rouDepreciationEntry.setRouMetadata(rouModelMetadata);
+        // Add required entity
+        LeasePeriod leasePeriod;
+        if (TestUtil.findAll(em, LeasePeriod.class).isEmpty()) {
+            leasePeriod = LeasePeriodResourceIT.createUpdatedEntity(em);
+            em.persist(leasePeriod);
+            em.flush();
+        } else {
+            leasePeriod = TestUtil.findAll(em, LeasePeriod.class).get(0);
+        }
+        rouDepreciationEntry.setLeasePeriod(leasePeriod);
         return rouDepreciationEntry;
     }
 
@@ -1046,6 +1067,32 @@ class RouDepreciationEntryResourceIT {
 
         // Get all the rouDepreciationEntryList where rouMetadata equals to (rouMetadataId + 1)
         defaultRouDepreciationEntryShouldNotBeFound("rouMetadataId.equals=" + (rouMetadataId + 1));
+    }
+
+    @Test
+    @Transactional
+    void getAllRouDepreciationEntriesByLeasePeriodIsEqualToSomething() throws Exception {
+        // Initialize the database
+        rouDepreciationEntryRepository.saveAndFlush(rouDepreciationEntry);
+        LeasePeriod leasePeriod;
+        if (TestUtil.findAll(em, LeasePeriod.class).isEmpty()) {
+            leasePeriod = LeasePeriodResourceIT.createEntity(em);
+            em.persist(leasePeriod);
+            em.flush();
+        } else {
+            leasePeriod = TestUtil.findAll(em, LeasePeriod.class).get(0);
+        }
+        em.persist(leasePeriod);
+        em.flush();
+        rouDepreciationEntry.setLeasePeriod(leasePeriod);
+        rouDepreciationEntryRepository.saveAndFlush(rouDepreciationEntry);
+        Long leasePeriodId = leasePeriod.getId();
+
+        // Get all the rouDepreciationEntryList where leasePeriod equals to leasePeriodId
+        defaultRouDepreciationEntryShouldBeFound("leasePeriodId.equals=" + leasePeriodId);
+
+        // Get all the rouDepreciationEntryList where leasePeriod equals to (leasePeriodId + 1)
+        defaultRouDepreciationEntryShouldNotBeFound("leasePeriodId.equals=" + (leasePeriodId + 1));
     }
 
     /**
