@@ -20,13 +20,7 @@ package io.github.erp.repository;
 
 import io.github.erp.domain.RouDepreciationEntry;
 import org.springframework.data.jpa.repository.*;
-import org.springframework.data.repository.query.Param;
-import org.springframework.security.config.web.servlet.PortMapperDsl;
 import org.springframework.stereotype.Repository;
-
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Spring Data SQL repository for the RouDepreciationEntry entity.
@@ -34,18 +28,4 @@ import java.util.Optional;
 @SuppressWarnings("unused")
 @Repository
 public interface RouDepreciationEntryRepository
-    extends JpaRepository<RouDepreciationEntry, Long>, JpaSpecificationExecutor<RouDepreciationEntry> {
-
-    @Query(
-        nativeQuery = true,
-        value = "" +
-            "SELECT * " +
-            "FROM public.rou_depreciation_entry " +
-            "WHERE outstanding_amounT <= :thresholdAmount",
-        countQuery = "" +
-            "SELECT * " +
-            "FROM public.rou_depreciation_entry " +
-            "WHERE outstanding_amounT <= :thresholdAmount"
-    )
-    Optional<List<RouDepreciationEntry>> getOutstandingAmountItems(@Param("thresholdAmount") BigDecimal thresholdAmount);
-}
+    extends JpaRepository<RouDepreciationEntry, Long>, JpaSpecificationExecutor<RouDepreciationEntry> {}
