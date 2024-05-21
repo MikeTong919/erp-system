@@ -20,6 +20,7 @@ package io.github.erp.internal.service.rou.batch;
 
 import io.github.erp.service.dto.RouModelMetadataDTO;
 import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.item.ItemReader;
 
 public class UpdateFullyAmortisedProcessor implements ItemProcessor<RouModelMetadataDTO, RouModelMetadataDTO> {
 
