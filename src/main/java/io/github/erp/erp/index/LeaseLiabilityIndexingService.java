@@ -42,7 +42,6 @@ import java.util.concurrent.locks.ReentrantLock;
 @Transactional
 public class LeaseLiabilityIndexingService extends AbstractStartupRegisteredIndexService {
 
-
     private static final String TAG = "LeaseLiabilityScheduleItemIndex";
     private static final Logger log = LoggerFactory.getLogger(LeaseLiabilityScheduleItemIndexingService.class);
 
