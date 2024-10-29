@@ -18,6 +18,7 @@ package io.github.erp.web.rest;
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import static io.github.erp.web.rest.TestUtil.sameInstant;
 import static io.github.erp.web.rest.TestUtil.sameNumber;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
@@ -37,8 +38,11 @@ import io.github.erp.service.criteria.TransactionDetailsCriteria;
 import io.github.erp.service.dto.TransactionDetailsDTO;
 import io.github.erp.service.mapper.TransactionDetailsMapper;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -90,6 +94,17 @@ class TransactionDetailsResourceIT {
     private static final UUID DEFAULT_POSTING_ID = UUID.randomUUID();
     private static final UUID UPDATED_POSTING_ID = UUID.randomUUID();
 
+    private static final ZonedDateTime DEFAULT_CREATED_AT = ZonedDateTime.ofInstant(Instant.ofEpochMilli(0L), ZoneOffset.UTC);
+    private static final ZonedDateTime UPDATED_CREATED_AT = ZonedDateTime.now(ZoneId.systemDefault()).withNano(0);
+    private static final ZonedDateTime SMALLER_CREATED_AT = ZonedDateTime.ofInstant(Instant.ofEpochMilli(-1L), ZoneOffset.UTC);
+
+    private static final ZonedDateTime DEFAULT_MODIFIED_AT = ZonedDateTime.ofInstant(Instant.ofEpochMilli(0L), ZoneOffset.UTC);
+    private static final ZonedDateTime UPDATED_MODIFIED_AT = ZonedDateTime.now(ZoneId.systemDefault()).withNano(0);
+    private static final ZonedDateTime SMALLER_MODIFIED_AT = ZonedDateTime.ofInstant(Instant.ofEpochMilli(-1L), ZoneOffset.UTC);
+
+    private static final String DEFAULT_TRANSACTION_TYPE = "AAAAAAAAAA";
+    private static final String UPDATED_TRANSACTION_TYPE = "BBBBBBBBBB";
+
     private static final String ENTITY_API_URL = "/api/transaction-details";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
     private static final String ENTITY_SEARCH_API_URL = "/api/_search/transaction-details";
@@ -138,7 +153,10 @@ class TransactionDetailsResourceIT {
             .description(DEFAULT_DESCRIPTION)
             .amount(DEFAULT_AMOUNT)
             .isDeleted(DEFAULT_IS_DELETED)
-            .postingId(DEFAULT_POSTING_ID);
+            .postingId(DEFAULT_POSTING_ID)
+            .createdAt(DEFAULT_CREATED_AT)
+            .modifiedAt(DEFAULT_MODIFIED_AT)
+            .transactionType(DEFAULT_TRANSACTION_TYPE);
         // Add required entity
         TransactionAccount transactionAccount;
         if (TestUtil.findAll(em, TransactionAccount.class).isEmpty()) {
@@ -167,7 +185,10 @@ class TransactionDetailsResourceIT {
             .description(UPDATED_DESCRIPTION)
             .amount(UPDATED_AMOUNT)
             .isDeleted(UPDATED_IS_DELETED)
-            .postingId(UPDATED_POSTING_ID);
+            .postingId(UPDATED_POSTING_ID)
+            .createdAt(UPDATED_CREATED_AT)
+            .modifiedAt(UPDATED_MODIFIED_AT)
+            .transactionType(UPDATED_TRANSACTION_TYPE);
         // Add required entity
         TransactionAccount transactionAccount;
         if (TestUtil.findAll(em, TransactionAccount.class).isEmpty()) {
@@ -212,6 +233,9 @@ class TransactionDetailsResourceIT {
         assertThat(testTransactionDetails.getAmount()).isEqualByComparingTo(DEFAULT_AMOUNT);
         assertThat(testTransactionDetails.getIsDeleted()).isEqualTo(DEFAULT_IS_DELETED);
         assertThat(testTransactionDetails.getPostingId()).isEqualTo(DEFAULT_POSTING_ID);
+        assertThat(testTransactionDetails.getCreatedAt()).isEqualTo(DEFAULT_CREATED_AT);
+        assertThat(testTransactionDetails.getModifiedAt()).isEqualTo(DEFAULT_MODIFIED_AT);
+        assertThat(testTransactionDetails.getTransactionType()).isEqualTo(DEFAULT_TRANSACTION_TYPE);
 
         // Validate the TransactionDetails in Elasticsearch
         verify(mockTransactionDetailsSearchRepository, times(1)).save(testTransactionDetails);
@@ -311,6 +335,28 @@ class TransactionDetailsResourceIT {
 
     @Test
     @Transactional
+    void checkCreatedAtIsRequired() throws Exception {
+        int databaseSizeBeforeTest = transactionDetailsRepository.findAll().size();
+        // set the field null
+        transactionDetails.setCreatedAt(null);
+
+        // Create the TransactionDetails, which fails.
+        TransactionDetailsDTO transactionDetailsDTO = transactionDetailsMapper.toDto(transactionDetails);
+
+        restTransactionDetailsMockMvc
+            .perform(
+                post(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(transactionDetailsDTO))
+            )
+            .andExpect(status().isBadRequest());
+
+        List<TransactionDetails> transactionDetailsList = transactionDetailsRepository.findAll();
+        assertThat(transactionDetailsList).hasSize(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
     void getAllTransactionDetails() throws Exception {
         // Initialize the database
         transactionDetailsRepository.saveAndFlush(transactionDetails);
@@ -326,7 +372,10 @@ class TransactionDetailsResourceIT {
             .andExpect(jsonPath("$.[*].description").value(hasItem(DEFAULT_DESCRIPTION)))
             .andExpect(jsonPath("$.[*].amount").value(hasItem(sameNumber(DEFAULT_AMOUNT))))
             .andExpect(jsonPath("$.[*].isDeleted").value(hasItem(DEFAULT_IS_DELETED.booleanValue())))
-            .andExpect(jsonPath("$.[*].postingId").value(hasItem(DEFAULT_POSTING_ID.toString())));
+            .andExpect(jsonPath("$.[*].postingId").value(hasItem(DEFAULT_POSTING_ID.toString())))
+            .andExpect(jsonPath("$.[*].createdAt").value(hasItem(sameInstant(DEFAULT_CREATED_AT))))
+            .andExpect(jsonPath("$.[*].modifiedAt").value(hasItem(sameInstant(DEFAULT_MODIFIED_AT))))
+            .andExpect(jsonPath("$.[*].transactionType").value(hasItem(DEFAULT_TRANSACTION_TYPE)));
     }
 
     @SuppressWarnings({ "unchecked" })
@@ -364,7 +413,10 @@ class TransactionDetailsResourceIT {
             .andExpect(jsonPath("$.description").value(DEFAULT_DESCRIPTION))
             .andExpect(jsonPath("$.amount").value(sameNumber(DEFAULT_AMOUNT)))
             .andExpect(jsonPath("$.isDeleted").value(DEFAULT_IS_DELETED.booleanValue()))
-            .andExpect(jsonPath("$.postingId").value(DEFAULT_POSTING_ID.toString()));
+            .andExpect(jsonPath("$.postingId").value(DEFAULT_POSTING_ID.toString()))
+            .andExpect(jsonPath("$.createdAt").value(sameInstant(DEFAULT_CREATED_AT)))
+            .andExpect(jsonPath("$.modifiedAt").value(sameInstant(DEFAULT_MODIFIED_AT)))
+            .andExpect(jsonPath("$.transactionType").value(DEFAULT_TRANSACTION_TYPE));
     }
 
     @Test
@@ -881,6 +933,292 @@ class TransactionDetailsResourceIT {
 
     @Test
     @Transactional
+    void getAllTransactionDetailsByCreatedAtIsEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where createdAt equals to DEFAULT_CREATED_AT
+        defaultTransactionDetailsShouldBeFound("createdAt.equals=" + DEFAULT_CREATED_AT);
+
+        // Get all the transactionDetailsList where createdAt equals to UPDATED_CREATED_AT
+        defaultTransactionDetailsShouldNotBeFound("createdAt.equals=" + UPDATED_CREATED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByCreatedAtIsNotEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where createdAt not equals to DEFAULT_CREATED_AT
+        defaultTransactionDetailsShouldNotBeFound("createdAt.notEquals=" + DEFAULT_CREATED_AT);
+
+        // Get all the transactionDetailsList where createdAt not equals to UPDATED_CREATED_AT
+        defaultTransactionDetailsShouldBeFound("createdAt.notEquals=" + UPDATED_CREATED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByCreatedAtIsInShouldWork() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where createdAt in DEFAULT_CREATED_AT or UPDATED_CREATED_AT
+        defaultTransactionDetailsShouldBeFound("createdAt.in=" + DEFAULT_CREATED_AT + "," + UPDATED_CREATED_AT);
+
+        // Get all the transactionDetailsList where createdAt equals to UPDATED_CREATED_AT
+        defaultTransactionDetailsShouldNotBeFound("createdAt.in=" + UPDATED_CREATED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByCreatedAtIsNullOrNotNull() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where createdAt is not null
+        defaultTransactionDetailsShouldBeFound("createdAt.specified=true");
+
+        // Get all the transactionDetailsList where createdAt is null
+        defaultTransactionDetailsShouldNotBeFound("createdAt.specified=false");
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByCreatedAtIsGreaterThanOrEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where createdAt is greater than or equal to DEFAULT_CREATED_AT
+        defaultTransactionDetailsShouldBeFound("createdAt.greaterThanOrEqual=" + DEFAULT_CREATED_AT);
+
+        // Get all the transactionDetailsList where createdAt is greater than or equal to UPDATED_CREATED_AT
+        defaultTransactionDetailsShouldNotBeFound("createdAt.greaterThanOrEqual=" + UPDATED_CREATED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByCreatedAtIsLessThanOrEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where createdAt is less than or equal to DEFAULT_CREATED_AT
+        defaultTransactionDetailsShouldBeFound("createdAt.lessThanOrEqual=" + DEFAULT_CREATED_AT);
+
+        // Get all the transactionDetailsList where createdAt is less than or equal to SMALLER_CREATED_AT
+        defaultTransactionDetailsShouldNotBeFound("createdAt.lessThanOrEqual=" + SMALLER_CREATED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByCreatedAtIsLessThanSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where createdAt is less than DEFAULT_CREATED_AT
+        defaultTransactionDetailsShouldNotBeFound("createdAt.lessThan=" + DEFAULT_CREATED_AT);
+
+        // Get all the transactionDetailsList where createdAt is less than UPDATED_CREATED_AT
+        defaultTransactionDetailsShouldBeFound("createdAt.lessThan=" + UPDATED_CREATED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByCreatedAtIsGreaterThanSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where createdAt is greater than DEFAULT_CREATED_AT
+        defaultTransactionDetailsShouldNotBeFound("createdAt.greaterThan=" + DEFAULT_CREATED_AT);
+
+        // Get all the transactionDetailsList where createdAt is greater than SMALLER_CREATED_AT
+        defaultTransactionDetailsShouldBeFound("createdAt.greaterThan=" + SMALLER_CREATED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByModifiedAtIsEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where modifiedAt equals to DEFAULT_MODIFIED_AT
+        defaultTransactionDetailsShouldBeFound("modifiedAt.equals=" + DEFAULT_MODIFIED_AT);
+
+        // Get all the transactionDetailsList where modifiedAt equals to UPDATED_MODIFIED_AT
+        defaultTransactionDetailsShouldNotBeFound("modifiedAt.equals=" + UPDATED_MODIFIED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByModifiedAtIsNotEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where modifiedAt not equals to DEFAULT_MODIFIED_AT
+        defaultTransactionDetailsShouldNotBeFound("modifiedAt.notEquals=" + DEFAULT_MODIFIED_AT);
+
+        // Get all the transactionDetailsList where modifiedAt not equals to UPDATED_MODIFIED_AT
+        defaultTransactionDetailsShouldBeFound("modifiedAt.notEquals=" + UPDATED_MODIFIED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByModifiedAtIsInShouldWork() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where modifiedAt in DEFAULT_MODIFIED_AT or UPDATED_MODIFIED_AT
+        defaultTransactionDetailsShouldBeFound("modifiedAt.in=" + DEFAULT_MODIFIED_AT + "," + UPDATED_MODIFIED_AT);
+
+        // Get all the transactionDetailsList where modifiedAt equals to UPDATED_MODIFIED_AT
+        defaultTransactionDetailsShouldNotBeFound("modifiedAt.in=" + UPDATED_MODIFIED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByModifiedAtIsNullOrNotNull() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where modifiedAt is not null
+        defaultTransactionDetailsShouldBeFound("modifiedAt.specified=true");
+
+        // Get all the transactionDetailsList where modifiedAt is null
+        defaultTransactionDetailsShouldNotBeFound("modifiedAt.specified=false");
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByModifiedAtIsGreaterThanOrEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where modifiedAt is greater than or equal to DEFAULT_MODIFIED_AT
+        defaultTransactionDetailsShouldBeFound("modifiedAt.greaterThanOrEqual=" + DEFAULT_MODIFIED_AT);
+
+        // Get all the transactionDetailsList where modifiedAt is greater than or equal to UPDATED_MODIFIED_AT
+        defaultTransactionDetailsShouldNotBeFound("modifiedAt.greaterThanOrEqual=" + UPDATED_MODIFIED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByModifiedAtIsLessThanOrEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where modifiedAt is less than or equal to DEFAULT_MODIFIED_AT
+        defaultTransactionDetailsShouldBeFound("modifiedAt.lessThanOrEqual=" + DEFAULT_MODIFIED_AT);
+
+        // Get all the transactionDetailsList where modifiedAt is less than or equal to SMALLER_MODIFIED_AT
+        defaultTransactionDetailsShouldNotBeFound("modifiedAt.lessThanOrEqual=" + SMALLER_MODIFIED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByModifiedAtIsLessThanSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where modifiedAt is less than DEFAULT_MODIFIED_AT
+        defaultTransactionDetailsShouldNotBeFound("modifiedAt.lessThan=" + DEFAULT_MODIFIED_AT);
+
+        // Get all the transactionDetailsList where modifiedAt is less than UPDATED_MODIFIED_AT
+        defaultTransactionDetailsShouldBeFound("modifiedAt.lessThan=" + UPDATED_MODIFIED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByModifiedAtIsGreaterThanSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where modifiedAt is greater than DEFAULT_MODIFIED_AT
+        defaultTransactionDetailsShouldNotBeFound("modifiedAt.greaterThan=" + DEFAULT_MODIFIED_AT);
+
+        // Get all the transactionDetailsList where modifiedAt is greater than SMALLER_MODIFIED_AT
+        defaultTransactionDetailsShouldBeFound("modifiedAt.greaterThan=" + SMALLER_MODIFIED_AT);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByTransactionTypeIsEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where transactionType equals to DEFAULT_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldBeFound("transactionType.equals=" + DEFAULT_TRANSACTION_TYPE);
+
+        // Get all the transactionDetailsList where transactionType equals to UPDATED_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldNotBeFound("transactionType.equals=" + UPDATED_TRANSACTION_TYPE);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByTransactionTypeIsNotEqualToSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where transactionType not equals to DEFAULT_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldNotBeFound("transactionType.notEquals=" + DEFAULT_TRANSACTION_TYPE);
+
+        // Get all the transactionDetailsList where transactionType not equals to UPDATED_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldBeFound("transactionType.notEquals=" + UPDATED_TRANSACTION_TYPE);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByTransactionTypeIsInShouldWork() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where transactionType in DEFAULT_TRANSACTION_TYPE or UPDATED_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldBeFound("transactionType.in=" + DEFAULT_TRANSACTION_TYPE + "," + UPDATED_TRANSACTION_TYPE);
+
+        // Get all the transactionDetailsList where transactionType equals to UPDATED_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldNotBeFound("transactionType.in=" + UPDATED_TRANSACTION_TYPE);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByTransactionTypeIsNullOrNotNull() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where transactionType is not null
+        defaultTransactionDetailsShouldBeFound("transactionType.specified=true");
+
+        // Get all the transactionDetailsList where transactionType is null
+        defaultTransactionDetailsShouldNotBeFound("transactionType.specified=false");
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByTransactionTypeContainsSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where transactionType contains DEFAULT_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldBeFound("transactionType.contains=" + DEFAULT_TRANSACTION_TYPE);
+
+        // Get all the transactionDetailsList where transactionType contains UPDATED_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldNotBeFound("transactionType.contains=" + UPDATED_TRANSACTION_TYPE);
+    }
+
+    @Test
+    @Transactional
+    void getAllTransactionDetailsByTransactionTypeNotContainsSomething() throws Exception {
+        // Initialize the database
+        transactionDetailsRepository.saveAndFlush(transactionDetails);
+
+        // Get all the transactionDetailsList where transactionType does not contain DEFAULT_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldNotBeFound("transactionType.doesNotContain=" + DEFAULT_TRANSACTION_TYPE);
+
+        // Get all the transactionDetailsList where transactionType does not contain UPDATED_TRANSACTION_TYPE
+        defaultTransactionDetailsShouldBeFound("transactionType.doesNotContain=" + UPDATED_TRANSACTION_TYPE);
+    }
+
+    @Test
+    @Transactional
     void getAllTransactionDetailsByDebitAccountIsEqualToSomething() throws Exception {
         // Initialize the database
         transactionDetailsRepository.saveAndFlush(transactionDetails);
@@ -997,7 +1335,10 @@ class TransactionDetailsResourceIT {
             .andExpect(jsonPath("$.[*].description").value(hasItem(DEFAULT_DESCRIPTION)))
             .andExpect(jsonPath("$.[*].amount").value(hasItem(sameNumber(DEFAULT_AMOUNT))))
             .andExpect(jsonPath("$.[*].isDeleted").value(hasItem(DEFAULT_IS_DELETED.booleanValue())))
-            .andExpect(jsonPath("$.[*].postingId").value(hasItem(DEFAULT_POSTING_ID.toString())));
+            .andExpect(jsonPath("$.[*].postingId").value(hasItem(DEFAULT_POSTING_ID.toString())))
+            .andExpect(jsonPath("$.[*].createdAt").value(hasItem(sameInstant(DEFAULT_CREATED_AT))))
+            .andExpect(jsonPath("$.[*].modifiedAt").value(hasItem(sameInstant(DEFAULT_MODIFIED_AT))))
+            .andExpect(jsonPath("$.[*].transactionType").value(hasItem(DEFAULT_TRANSACTION_TYPE)));
 
         // Check, that the count call also returns 1
         restTransactionDetailsMockMvc
@@ -1051,7 +1392,10 @@ class TransactionDetailsResourceIT {
             .description(UPDATED_DESCRIPTION)
             .amount(UPDATED_AMOUNT)
             .isDeleted(UPDATED_IS_DELETED)
-            .postingId(UPDATED_POSTING_ID);
+            .postingId(UPDATED_POSTING_ID)
+            .createdAt(UPDATED_CREATED_AT)
+            .modifiedAt(UPDATED_MODIFIED_AT)
+            .transactionType(UPDATED_TRANSACTION_TYPE);
         TransactionDetailsDTO transactionDetailsDTO = transactionDetailsMapper.toDto(updatedTransactionDetails);
 
         restTransactionDetailsMockMvc
@@ -1072,6 +1416,9 @@ class TransactionDetailsResourceIT {
         assertThat(testTransactionDetails.getAmount()).isEqualTo(UPDATED_AMOUNT);
         assertThat(testTransactionDetails.getIsDeleted()).isEqualTo(UPDATED_IS_DELETED);
         assertThat(testTransactionDetails.getPostingId()).isEqualTo(UPDATED_POSTING_ID);
+        assertThat(testTransactionDetails.getCreatedAt()).isEqualTo(UPDATED_CREATED_AT);
+        assertThat(testTransactionDetails.getModifiedAt()).isEqualTo(UPDATED_MODIFIED_AT);
+        assertThat(testTransactionDetails.getTransactionType()).isEqualTo(UPDATED_TRANSACTION_TYPE);
 
         // Validate the TransactionDetails in Elasticsearch
         verify(mockTransactionDetailsSearchRepository).save(testTransactionDetails);
@@ -1172,7 +1519,10 @@ class TransactionDetailsResourceIT {
             .transactionDate(UPDATED_TRANSACTION_DATE)
             .description(UPDATED_DESCRIPTION)
             .isDeleted(UPDATED_IS_DELETED)
-            .postingId(UPDATED_POSTING_ID);
+            .postingId(UPDATED_POSTING_ID)
+            .createdAt(UPDATED_CREATED_AT)
+            .modifiedAt(UPDATED_MODIFIED_AT)
+            .transactionType(UPDATED_TRANSACTION_TYPE);
 
         restTransactionDetailsMockMvc
             .perform(
@@ -1192,6 +1542,9 @@ class TransactionDetailsResourceIT {
         assertThat(testTransactionDetails.getAmount()).isEqualByComparingTo(DEFAULT_AMOUNT);
         assertThat(testTransactionDetails.getIsDeleted()).isEqualTo(UPDATED_IS_DELETED);
         assertThat(testTransactionDetails.getPostingId()).isEqualTo(UPDATED_POSTING_ID);
+        assertThat(testTransactionDetails.getCreatedAt()).isEqualTo(UPDATED_CREATED_AT);
+        assertThat(testTransactionDetails.getModifiedAt()).isEqualTo(UPDATED_MODIFIED_AT);
+        assertThat(testTransactionDetails.getTransactionType()).isEqualTo(UPDATED_TRANSACTION_TYPE);
     }
 
     @Test
@@ -1212,7 +1565,10 @@ class TransactionDetailsResourceIT {
             .description(UPDATED_DESCRIPTION)
             .amount(UPDATED_AMOUNT)
             .isDeleted(UPDATED_IS_DELETED)
-            .postingId(UPDATED_POSTING_ID);
+            .postingId(UPDATED_POSTING_ID)
+            .createdAt(UPDATED_CREATED_AT)
+            .modifiedAt(UPDATED_MODIFIED_AT)
+            .transactionType(UPDATED_TRANSACTION_TYPE);
 
         restTransactionDetailsMockMvc
             .perform(
@@ -1232,6 +1588,9 @@ class TransactionDetailsResourceIT {
         assertThat(testTransactionDetails.getAmount()).isEqualByComparingTo(UPDATED_AMOUNT);
         assertThat(testTransactionDetails.getIsDeleted()).isEqualTo(UPDATED_IS_DELETED);
         assertThat(testTransactionDetails.getPostingId()).isEqualTo(UPDATED_POSTING_ID);
+        assertThat(testTransactionDetails.getCreatedAt()).isEqualTo(UPDATED_CREATED_AT);
+        assertThat(testTransactionDetails.getModifiedAt()).isEqualTo(UPDATED_MODIFIED_AT);
+        assertThat(testTransactionDetails.getTransactionType()).isEqualTo(UPDATED_TRANSACTION_TYPE);
     }
 
     @Test
@@ -1353,6 +1712,9 @@ class TransactionDetailsResourceIT {
             .andExpect(jsonPath("$.[*].description").value(hasItem(DEFAULT_DESCRIPTION)))
             .andExpect(jsonPath("$.[*].amount").value(hasItem(sameNumber(DEFAULT_AMOUNT))))
             .andExpect(jsonPath("$.[*].isDeleted").value(hasItem(DEFAULT_IS_DELETED.booleanValue())))
-            .andExpect(jsonPath("$.[*].postingId").value(hasItem(DEFAULT_POSTING_ID.toString())));
+            .andExpect(jsonPath("$.[*].postingId").value(hasItem(DEFAULT_POSTING_ID.toString())))
+            .andExpect(jsonPath("$.[*].createdAt").value(hasItem(sameInstant(DEFAULT_CREATED_AT))))
+            .andExpect(jsonPath("$.[*].modifiedAt").value(hasItem(sameInstant(DEFAULT_MODIFIED_AT))))
+            .andExpect(jsonPath("$.[*].transactionType").value(hasItem(DEFAULT_TRANSACTION_TYPE)));
     }
 }
