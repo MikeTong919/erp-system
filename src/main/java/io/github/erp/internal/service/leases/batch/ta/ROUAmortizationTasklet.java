@@ -30,13 +30,13 @@ import java.util.UUID;
 
 public class ROUAmortizationTasklet implements Tasklet, InitializingBean {
 
-    private final ROUAmortizationTransactionDetailsService rouAmortizationTransactionDetailsService;
+    private final ROUAmortizationTransactionDetailsService transactionDetailsService;
 
     private final UUID requisitionId;
     private final Long postedById;
 
     public ROUAmortizationTasklet(ROUAmortizationTransactionDetailsService rouAmortizationTransactionDetailsService, UUID requisitionId, Long postedById) {
-        this.rouAmortizationTransactionDetailsService = rouAmortizationTransactionDetailsService;
+        this.transactionDetailsService = rouAmortizationTransactionDetailsService;
         this.requisitionId = requisitionId;
         this.postedById = postedById;
     }
@@ -59,7 +59,7 @@ public class ROUAmortizationTasklet implements Tasklet, InitializingBean {
     @Override
     public RepeatStatus execute(@NotNull StepContribution contribution, @NotNull ChunkContext chunkContext) throws Exception {
 
-        rouAmortizationTransactionDetailsService.createTransactionDetails(requisitionId, postedById);
+        transactionDetailsService.createTransactionDetails(requisitionId, postedById);
 
         return RepeatStatus.FINISHED;
     }
