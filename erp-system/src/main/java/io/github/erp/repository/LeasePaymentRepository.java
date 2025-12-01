@@ -18,6 +18,7 @@ package io.github.erp.repository;
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 import io.github.erp.domain.LeasePayment;
+import java.util.List;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -31,4 +32,6 @@ public interface LeasePaymentRepository extends JpaRepository<LeasePayment, Long
     @Modifying
     @Query("update LeasePayment lp set lp.active = :active where lp.leasePaymentUpload.id = :uploadId")
     void updateActiveFlagForUpload(@Param("active") Boolean active, @Param("uploadId") Long uploadId);
+
+    List<LeasePayment> findAllByLeasePaymentUploadId(Long uploadId);
 }
