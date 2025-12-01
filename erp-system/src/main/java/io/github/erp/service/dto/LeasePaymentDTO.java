@@ -34,6 +34,10 @@ public class LeasePaymentDTO implements Serializable {
 
     private LocalDate paymentDate;
 
+    private Boolean active;
+
+    private LeasePaymentUploadDTO leasePaymentUpload;
+
     private IFRS16LeaseContractDTO leaseContract;
 
     public Long getId() {
@@ -58,6 +62,22 @@ public class LeasePaymentDTO implements Serializable {
 
     public void setPaymentDate(LocalDate paymentDate) {
         this.paymentDate = paymentDate;
+    }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
+    public LeasePaymentUploadDTO getLeasePaymentUpload() {
+        return leasePaymentUpload;
+    }
+
+    public void setLeasePaymentUpload(LeasePaymentUploadDTO leasePaymentUpload) {
+        this.leasePaymentUpload = leasePaymentUpload;
     }
 
     public IFRS16LeaseContractDTO getLeaseContract() {
@@ -96,6 +116,8 @@ public class LeasePaymentDTO implements Serializable {
             "id=" + getId() +
             ", paymentAmount=" + getPaymentAmount() +
             ", paymentDate='" + getPaymentDate() + "'" +
+            ", active=" + getActive() +
+            ", leasePaymentUpload=" + getLeasePaymentUpload() +
             ", leaseContract=" + getLeaseContract() +
             "}";
     }

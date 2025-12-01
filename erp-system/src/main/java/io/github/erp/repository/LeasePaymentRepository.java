@@ -19,6 +19,7 @@ package io.github.erp.repository;
  */
 import io.github.erp.domain.LeasePayment;
 import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -26,4 +27,8 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface LeasePaymentRepository extends JpaRepository<LeasePayment, Long>, JpaSpecificationExecutor<LeasePayment> {}
+public interface LeasePaymentRepository extends JpaRepository<LeasePayment, Long>, JpaSpecificationExecutor<LeasePayment> {
+    @Modifying
+    @Query("update LeasePayment lp set lp.active = :active where lp.leasePaymentUpload.id = :uploadId")
+    void updateActiveFlagForUpload(@Param("active") Boolean active, @Param("uploadId") Long uploadId);
+}
