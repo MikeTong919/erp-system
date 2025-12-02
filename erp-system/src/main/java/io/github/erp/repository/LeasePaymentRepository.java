@@ -34,4 +34,9 @@ public interface LeasePaymentRepository extends JpaRepository<LeasePayment, Long
     void updateActiveFlagForUpload(@Param("active") Boolean active, @Param("uploadId") Long uploadId);
 
     List<LeasePayment> findAllByLeasePaymentUploadId(Long uploadId);
+
+    List<LeasePayment> findAllByLeasePaymentUploadIdAndLeaseContractIdAndActiveTrueOrderByPaymentDateAsc(
+        Long uploadId,
+        Long leaseContractId
+    );
 }
