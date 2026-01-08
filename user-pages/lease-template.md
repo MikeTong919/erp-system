@@ -15,6 +15,15 @@ Lease templates store shared account mappings and reference data that stay consi
 2. Adjust any fields as needed.
 3. Save to create a new template.
 
+## Create a Template from an IFRS16 Lease Contract
+1. Open the IFRS16 lease contract list or detail view.
+2. Select **Create Template** for the lease contract you want to renew.
+3. Review the prefilled lease template update form populated with contract details and related transaction-account rules.
+4. Enter a template title (for example, "Lease 1023") and adjust any fields that need customization.
+5. Save the template.
+
+This option is designed for renewals, so you can reuse the same dealers, service outlet, and transaction-account mappings from the expiring contract while only updating the template title or other fields that need change.
+
 ## Use a Template on a Lease Contract
 1. Open an IFRS16 lease contract and select Edit.
 2. Choose a lease template from the Lease Template dropdown.
