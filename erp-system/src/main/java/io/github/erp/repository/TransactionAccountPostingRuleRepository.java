@@ -18,6 +18,7 @@ package io.github.erp.repository;
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 import io.github.erp.domain.TransactionAccountPostingRule;
+import java.util.List;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.stereotype.Repository;
 
@@ -27,4 +28,7 @@ import org.springframework.stereotype.Repository;
 @SuppressWarnings("unused")
 @Repository
 public interface TransactionAccountPostingRuleRepository
-    extends JpaRepository<TransactionAccountPostingRule, Long>, JpaSpecificationExecutor<TransactionAccountPostingRule> {}
+    extends JpaRepository<TransactionAccountPostingRule, Long>, JpaSpecificationExecutor<TransactionAccountPostingRule> {
+    @EntityGraph(attributePaths = { "postingRuleConditions", "postingRuleTemplates" })
+    List<TransactionAccountPostingRule> findByModuleAndEventType(String module, String eventType);
+}
