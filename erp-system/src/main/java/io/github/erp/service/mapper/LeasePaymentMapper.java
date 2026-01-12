@@ -29,4 +29,9 @@ public interface LeasePaymentMapper extends EntityMapper<LeasePaymentDTO, LeaseP
     @Mapping(target = "leaseContract", source = "leaseContract", qualifiedByName = "bookingId")
     @Mapping(target = "leasePaymentUpload", source = "leasePaymentUpload", qualifiedByName = "id")
     LeasePaymentDTO toDto(LeasePayment s);
+
+    @Named("id")
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "id", source = "id")
+    LeasePaymentDTO toDtoId(LeasePayment leasePayment);
 }
