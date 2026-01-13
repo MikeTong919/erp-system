@@ -19,6 +19,7 @@ package io.github.erp.repository;
  */
 import io.github.erp.domain.LeasePayment;
 import java.util.List;
+import java.time.LocalDate;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -39,4 +40,6 @@ public interface LeasePaymentRepository extends JpaRepository<LeasePayment, Long
         Long uploadId,
         Long leaseContractId
     );
+
+    List<LeasePayment> findAllByPaymentDateBetweenAndActiveTrue(LocalDate startDate, LocalDate endDate);
 }
