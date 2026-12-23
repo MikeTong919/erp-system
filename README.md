@@ -1,5 +1,7 @@
 # ERP System
 
+> **Credit:** This repository is a copy of [ghacupha/erp-system](https://github.com/ghacupha/erp-system). All credit for the original work goes to its authors and contributors.
+
 A full-stack enterprise resource planning platform built with [JHipster](https://www.jhipster.tech/) 7.3.1.  
 Back-end: Spring Boot 2.6 · Front-end: Angular 13 · Database: PostgreSQL · Search: Elasticsearch 7.13 · Messaging: Kafka.
 
